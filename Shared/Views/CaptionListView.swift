@@ -324,6 +324,10 @@ struct CaptionRow: View {
             Button("Insert Blank Line After") { commit(); item.insertBlank(after: caption.id) }
             Button("Start New Position Here") { commit(); item.startPosition(at: caption.id) }
                 .disabled(!item.canStartPosition(at: caption.id))
+                #if os(macOS)
+                // Shows the playback key that does the same (Settings › Controls).
+                .keyboardShortcut(ControlSettings.shared.menuShortcut(for: .startPosition))
+                #endif
             Button("Edit Timing…") { commit(); onEditTiming() }
             #if os(macOS)
             if !caption.isBlank {

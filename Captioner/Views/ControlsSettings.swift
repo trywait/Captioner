@@ -221,3 +221,42 @@ enum TakenShortcuts {
         }
     }
 }
+
+extension KeyCombo {
+    /// The combo as a menu shows it beside a command, or nil for a key a menu cannot name.
+    var menuShortcut: KeyboardShortcut? {
+        let equivalent: KeyEquivalent
+        switch keyCode {
+        case 49: equivalent = .space
+        case 123: equivalent = .leftArrow
+        case 124: equivalent = .rightArrow
+        case 125: equivalent = .downArrow
+        case 126: equivalent = .upArrow
+        case 36, 76: equivalent = .return
+        case 48: equivalent = .tab
+        case 51: equivalent = .delete
+        case 53: equivalent = .escape
+        case 115: equivalent = .home
+        case 119: equivalent = .end
+        case 116: equivalent = .pageUp
+        case 121: equivalent = .pageDown
+        default:
+            guard let character = key.first else { return nil }
+            equivalent = KeyEquivalent(character)
+        }
+        var flags: SwiftUI.EventModifiers = []
+        if modifiers & Self.shift != 0 { flags.insert(.shift) }
+        if modifiers & Self.control != 0 { flags.insert(.control) }
+        if modifiers & Self.option != 0 { flags.insert(.option) }
+        if modifiers & Self.command != 0 { flags.insert(.command) }
+        return KeyboardShortcut(equivalent, modifiers: flags)
+    }
+}
+
+extension ControlSettings {
+    /// The shortcut to show beside a menu command that does the same as `action`: only while
+    /// the keyboard controls are on, since in Classic the key does nothing.
+    func menuShortcut(for action: PlaybackAction) -> KeyboardShortcut? {
+        style == .editor ? shortcuts[action]?.menuShortcut : nil
+    }
+}
