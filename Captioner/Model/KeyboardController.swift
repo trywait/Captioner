@@ -21,7 +21,13 @@ final class KeyboardController {
         self.queue = queue
         guard monitors.isEmpty else { return }
         if let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { [weak self] event in
-            MainActor.assumeIsolated { self?.handleKey(event) ?? event }
+            // nil means the key was used here and goes no further. Without the controller the key is
+            // left alone; `self?.handleKey(event) ?? event` would also turn a used key back into
+            // one that travels on, and the window beeps when nothing else takes it.
+            MainActor.assumeIsolated {
+                guard let self else { return event }
+                return self.handleKey(event)
+            }
         }) { monitors.append(monitor) }
         if let monitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown, handler: { [weak self] event in
             MainActor.assumeIsolated { self?.handleMouseDown(event) }
