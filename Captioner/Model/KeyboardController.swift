@@ -93,13 +93,15 @@ final class KeyboardController {
 
     private func handleMouseDown(_ event: NSEvent) {
         guard settings.style == .editor, let window = event.window, Self.isMain(window), window.attachedSheet == nil else { return }
-        // A click in a text box, a list or a control is a click to use it; anywhere else, the
-        // video or the timeline say, hands the keys back to the player.
+        // A click in a text box or a control is a click to use it; anywhere else, the video or
+        // the timeline say, hands the keys back to the player. A click on a list row outside its
+        // text box, such as a caption's time, ends the typing too, and the list keeps the arrows.
         clickedList = nil
         var view = window.contentView?.superview?.hitTest(event.locationInWindow) ?? window.contentView?.hitTest(event.locationInWindow)
         while let current = view {
             if let table = current as? NSTableView {
                 clickedList = table
+                if window.firstResponder is NSText { window.makeFirstResponder(nil) }
                 return
             }
             if current is NSText || current is NSControl { return }
